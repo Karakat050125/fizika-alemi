@@ -1,52 +1,122 @@
-<!DOCTYPE html>
+from pathlib import Path
+import zipfile
+
+out = Path("/mnt/data/fizika_alemi_2")
+out.mkdir(exist_ok=True)
+
+html = r'''<!DOCTYPE html>
 <html lang="kk">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Физика әлемі | Оқу платформасы</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Физика әлемі | 9-сынып</title>
 <style>
-:root{--blue:#1769aa;--navy:#143b5b;--pale:#eaf5ff;--ink:#20384d;--muted:#60788b;--line:#dceaf5}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Arial,sans-serif;color:var(--ink);background:#f5faff}
-header{position:sticky;top:0;z-index:5;background:#ffffffed;backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:15px max(5%,calc((100% - 1100px)/2));display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
-.logo{font-weight:800;font-size:21px;color:var(--blue)}nav{display:flex;gap:17px;flex-wrap:wrap}nav a{color:var(--ink);text-decoration:none;font-size:14px;font-weight:600}nav a:hover{color:var(--blue)}
-main{max-width:1100px;margin:auto;padding:32px 20px}.hero{padding:42px 30px;border-radius:24px;background:linear-gradient(120deg,#dff1ff,#f4faff);text-align:center}.hero h1{font-size:clamp(30px,5vw,48px);color:var(--navy);margin:0 0 12px}.hero p{line-height:1.7;color:var(--muted);max-width:700px;margin:auto}.pill{display:inline-block;background:#fff;color:var(--blue);padding:7px 13px;border-radius:30px;font-size:13px;font-weight:700;margin-bottom:14px}
-section{margin-top:32px}.section-title{font-size:26px;color:var(--navy);margin:0 0 15px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}.card{background:white;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 7px 22px #24577b0b}.card h3{margin:8px 0;color:var(--navy)}.card p{color:var(--muted);line-height:1.55;font-size:14px}.emoji{font-size:30px}.btn{border:0;border-radius:11px;background:var(--blue);color:white;padding:11px 16px;font-weight:700;cursor:pointer}.btn:hover{background:#10558f}.btn.secondary{background:#e7f3fc;color:var(--blue)}.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:23px}.topic-list{display:grid;gap:10px}.topic{padding:14px;border-radius:12px;background:#f3f9fe}.topic strong{color:var(--navy)}.question{font-size:19px;font-weight:700;line-height:1.5;margin:18px 0}.answers{display:grid;gap:9px}.answer{background:#f0f7fd;border:1px solid #d6e8f6;color:var(--ink);padding:12px 14px;text-align:left;border-radius:11px;cursor:pointer}.answer.correct{background:#ddf7e7;border-color:#69c78c}.answer.wrong{background:#ffe5e5;border-color:#e89999}.answer:disabled{opacity:1}.muted{color:var(--muted);font-size:14px}.bar{height:8px;border-radius:20px;background:#e6eff6;overflow:hidden;margin:12px 0}.bar span{display:block;height:100%;width:0;background:#3c9bd7}.feedback{min-height:25px;margin:12px 0;font-weight:700}.hidden{display:none}.task{border-left:4px solid #4a9bd1;padding:12px 16px;background:#f3f9fe;border-radius:8px;line-height:1.6}.input{padding:11px;border:1px solid var(--line);border-radius:10px;width:100%;max-width:340px;font-size:15px}footer{text-align:center;color:#71879a;padding:35px 15px;font-size:13px}
-@media(max-width:600px){header{padding:13px 5%}nav{gap:10px}nav a{font-size:12px}.hero{padding:32px 18px}main{padding:22px 14px}}
-</style></head>
+:root{--blue:#1769aa;--deep:#123b63;--sky:#eaf5ff;--ink:#19324a;--muted:#5c7185;--white:#fff;--line:#d8e7f4;--green:#16845b}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f5faff;color:var(--ink);line-height:1.6}
+header{background:linear-gradient(120deg,#0d477a,#2586c9);color:white;padding:26px 18px}
+.wrap{max-width:1100px;margin:auto;padding:0 18px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+.logo{font-size:25px;font-weight:800}.tag{opacity:.9;font-size:14px}
+nav{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+nav a{color:white;text-decoration:none;padding:8px 13px;border:1px solid #ffffff55;border-radius:20px;font-size:14px}
+.hero{padding:35px 0 22px}.hero h1{font-size:clamp(27px,4vw,42px);line-height:1.2;margin:0 0 12px}.hero p{max-width:700px;margin:0;color:#eaf5ff}
+main{padding:26px 0 55px}.section{margin:28px 0}.section h2{font-size:25px;color:var(--deep);margin-bottom:8px}.intro{color:var(--muted);margin-top:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:15px}
+.card{background:white;border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 5px 18px #1b56800b}
+.card h3{margin:5px 0 8px;color:var(--deep)}.card p{margin:0;color:var(--muted);font-size:14px}
+.emoji{font-size:27px}.btn{border:0;border-radius:10px;background:var(--blue);color:white;padding:10px 15px;cursor:pointer;font-weight:700;margin-top:13px}.btn:hover{background:var(--deep)}
+.panel{display:none;background:white;border:1px solid var(--line);border-radius:16px;padding:22px;margin-top:18px;box-shadow:0 5px 18px #1b56800b}
+.panel.active{display:block}.panel h2{margin-top:0;color:var(--deep)}.panel h3{color:var(--blue)}
+.formula{background:var(--sky);border-left:4px solid var(--blue);padding:12px 15px;border-radius:8px;font-weight:700;margin:12px 0}
+.task{background:#f3fbf7;border:1px solid #ccebdc;padding:15px;border-radius:12px;margin:12px 0}
+input[type=text]{padding:11px;border:1px solid #b8cbdc;border-radius:9px;max-width:230px;width:100%;font-size:16px}
+.feedback{font-weight:700;margin-top:9px}.correct{color:var(--green)}.wrong{color:#b43a3a}
+.question{padding:14px 0;border-bottom:1px solid var(--line)}.question label{display:block;margin:7px 0;cursor:pointer}
+footer{text-align:center;background:#e7f2fc;padding:20px;color:var(--muted);font-size:13px}
+.small{font-size:13px;color:var(--muted)}
+</style>
+</head>
 <body>
-<header><div class="logo">⚛ Физика әлемі</div><nav><a href="#home">Басты бет</a><a href="#topics">Тақырыптар</a><a href="#tasks">Тапсырмалар</a><a href="#quiz">Тест</a><a href="#results">Нәтиже</a></nav></header>
-<main>
-<section class="hero" id="home"><span class="pill">9-СЫНЫП · ФИЗИКА</span><h1>Физиканы өмірмен байланыстырып үйрен!</h1><p>Құбылыстарды бақыла, физикалық заңдылықтарды түсін және біліміңді интерактивті тапсырмалар арқылы тексер.</p></section>
-<section id="topics"><h2 class="section-title">📚 Оқу тақырыптары</h2><div class="grid">
-<div class="card"><div class="emoji">🚲</div><h3>Механикалық қозғалыс</h3><p>Дененің орнының уақыт бойынша өзгеруі, жол, уақыт және жылдамдық.</p><button class="btn secondary" onclick="showTopic('motion')">Материалды оқу</button></div>
-<div class="card"><div class="emoji">💪</div><h3>Күш және қозғалыс</h3><p>Күштің дене қозғалысына әсері және Ньютон заңдары.</p><button class="btn secondary" onclick="showTopic('force')">Материалды оқу</button></div>
-<div class="card"><div class="emoji">⚡</div><h3>Электр тогы</h3><p>Электр тогы, ток күші, кернеу және кедергі ұғымдары.</p><button class="btn secondary" onclick="showTopic('electric')">Материалды оқу</button></div>
-<div class="card"><div class="emoji">🔊</div><h3>Дыбыс құбылыстары</h3><p>Дыбыстың пайда болуы, таралуы және сипаттамалары.</p><button class="btn secondary" onclick="showTopic('sound')">Материалды оқу</button></div>
-</div><div id="topicDetail" class="panel hidden" style="margin-top:15px"></div></section>
-<section id="tasks"><h2 class="section-title">🧩 Контекстік тапсырма</h2><div class="panel"><p class="muted">Күнделікті өмірдегі жағдайды оқып, сұраққа жауап бер.</p><div class="task"><strong>Велосипедпен жүру</strong><br>Айдана велосипедпен 1,2 км жолды 6 минутта жүріп өтті. Оның орташа жылдамдығын км/сағ бірлігімен анықта.</div><p><strong>Жауабың (км/сағ):</strong></p><input id="contextAnswer" class="input" type="number" placeholder="Мысалы: 12"><button class="btn" onclick="checkContext()" style="margin-left:6px">Тексеру</button><p id="contextFeedback" class="feedback"></p></div></section>
-<section id="quiz"><h2 class="section-title">🧪 Біліміңді тексер</h2><div class="panel"><div class="muted" id="counter">1 / 5 сұрақ</div><div class="bar"><span id="progress"></span></div><div class="question" id="question"></div><div class="answers" id="answers"></div><div class="feedback" id="feedback"></div><button class="btn hidden" id="next">Келесі сұрақ</button><div id="quizResult" class="hidden"></div></div></section>
-<section id="results"><h2 class="section-title">📊 Менің нәтижем</h2><div class="panel"><p>Соңғы тест нәтижесі осы құрылғыдағы браузерде сақталады.</p><h3 id="savedScore">Әзірге тест тапсырылмаған.</h3><button class="btn secondary" onclick="clearScore()">Нәтижені тазарту</button></div></section>
-</main><footer>© 2026 Физика әлемі · Білім алуға арналған оқу жобасы</footer>
+<header>
+<div class="wrap">
+ <div class="top"><div><div class="logo">⚛️ Физика әлемі</div><div class="tag">9-сыныпқа арналған интерактивті оқу алаңы</div></div><div class="tag">Түсін • Зертте • Қолдан</div></div>
+ <nav><a href="#home">Басты бет</a><a href="#topics">Тақырыптар</a><a href="#context">Контекстік тапсырма</a><a href="#test">Тест</a></nav>
+ <div class="hero" id="home"><h1>Физиканы күнделікті өмірмен байланыстырып үйрен!</h1><p>Қысқаша дәрістерді оқы, формулаларды қайтала, өмірлік жағдаяттарға негізделген есептерді шығар және біліміңді тест арқылы тексер.</p></div>
+</div>
+</header>
+<main class="wrap">
+<section class="section" id="topics">
+<h2>📚 Физика тақырыптары</h2>
+<p class="intro">Тақырыпты таңдап, қысқаша дәріс пен негізгі формулаларды оқы.</p>
+<div class="grid">
+ <article class="card"><div class="emoji">🚴</div><h3>Механикалық қозғалыс</h3><p>Жол, орын ауыстыру, жылдамдық және қозғалыс түрлері.</p><button class="btn" onclick="showLesson('motion')">Дәрісті оқу</button></article>
+ <article class="card"><div class="emoji">🛞</div><h3>Күш және қозғалыс</h3><p>Ньютон заңдары, масса, күш және үйкеліс.</p><button class="btn" onclick="showLesson('force')">Дәрісті оқу</button></article>
+ <article class="card"><div class="emoji">⚡</div><h3>Электр тогы</h3><p>Ток күші, кернеу, кедергі және Ом заңы.</p><button class="btn" onclick="showLesson('electric')">Дәрісті оқу</button></article>
+ <article class="card"><div class="emoji">🔊</div><h3>Дыбыс құбылыстары</h3><p>Дыбыстың пайда болуы, таралуы және сипаттамалары.</p><button class="btn" onclick="showLesson('sound')">Дәрісті оқу</button></article>
+ <article class="card"><div class="emoji">🌊</div><h3>Механикалық тербелістер мен толқындар</h3><p>Период, жиілік, амплитуда және толқын ұзындығы.</p><button class="btn" onclick="showLesson('waves')">Дәрісті оқу</button></article>
+ <article class="card"><div class="emoji">🌡️</div><h3>Жылу құбылыстары</h3><p>Температура, жылу мөлшері және жылу алмасу.</p><button class="btn" onclick="showLesson('heat')">Дәрісті оқу</button></article>
+</div>
+<div id="lesson" class="panel" aria-live="polite"></div>
+</section>
+
+<section class="section" id="context">
+<h2>🧠 Контекстік тапсырма</h2>
+<p class="intro">Мәтінді мұқият оқып, қажетті мәліметтерді анықта. Содан кейін есепті шығар.</p>
+<div class="card">
+<h3>Велосипедшінің қозғалысы</h3>
+<p>Айдос үйінен мектепке дейінгі 1,8 км жолды велосипедпен 9 минутта жүріп өтті. Ол қозғалыс барысында жылдамдығын шамамен тұрақты ұстады.</p>
+<p><b>Сұрақ:</b> Айдостың орташа жылдамдығы неше км/сағ?</p>
+<input id="contextAnswer" type="text" placeholder="Жауабыңды жаз (мысалы, 12)">
+<button class="btn" onclick="checkContext()">Тексеру</button>
+<div id="contextFeedback" class="feedback"></div>
+<p class="small">Көмек: алдымен 9 минутты сағатқа айналдыр. Жылдамдықты табу үшін жолды уақытқа бөл.</p>
+</div>
+</section>
+
+<section class="section" id="test">
+<h2>📝 Біліміңді тексер</h2>
+<p class="intro">Әр сұраққа бір дұрыс жауап таңда. Соңында нәтижеңді көресің.</p>
+<div class="card" id="quiz">
+<div class="question"><b>1. Жылдамдықтың SI жүйесіндегі өлшем бірлігі қандай?</b>
+<label><input type="radio" name="q1" value="a"> км/сағ</label><label><input type="radio" name="q1" value="b"> м/с</label><label><input type="radio" name="q1" value="c"> м</label></div>
+<div class="question"><b>2. Денеге әсер ететін күш нөлге тең болса, дене қалай қозғала алады?</b>
+<label><input type="radio" name="q2" value="a"> Тек тыныштықта тұрады</label><label><input type="radio" name="q2" value="b"> Тұрақты жылдамдықпен түзу сызықты қозғалады</label><label><input type="radio" name="q2" value="c"> Міндетті түрде үдейді</label></div>
+<div class="question"><b>3. Электр тогының күшін қандай құралмен өлшейді?</b>
+<label><input type="radio" name="q3" value="a"> Амперметр</label><label><input type="radio" name="q3" value="b"> Вольтметр</label><label><input type="radio" name="q3" value="c"> Динамометр</label></div>
+<div class="question"><b>4. Дыбыс қандай ортада таралмайды?</b>
+<label><input type="radio" name="q4" value="a"> Суда</label><label><input type="radio" name="q4" value="b"> Ауада</label><label><input type="radio" name="q4" value="c"> Вакуумде</label></div>
+<div class="question"><b>5. Тербеліс периоды нені білдіреді?</b>
+<label><input type="radio" name="q5" value="a"> Бір толық тербеліске кеткен уақытты</label><label><input type="radio" name="q5" value="b"> Бір секундтағы тербеліс санын</label><label><input type="radio" name="q5" value="c"> Тербелістің ең үлкен ығысуын</label></div>
+<button class="btn" onclick="checkQuiz()">Нәтижені көру</button>
+<div id="quizResult" class="feedback"></div>
+</div>
+</section>
+</main>
+<footer>© 2026 «Физика әлемі» | Физиканы түсіну — қоршаған әлемді тану</footer>
 <script>
-const materials={
-motion:["Механикалық қозғалыс","Механикалық қозғалыс — дененің басқа денелерге қатысты орнының уақыт бойынша өзгеруі. Жылдамдық жүрілген жолдың уақытқа қатынасына тең. Мысалы, көлік белгілі бір уақытта неғұрлым көп жол жүрсе, оның орташа жылдамдығы соғұрлым үлкен болады.","v = s / t"],
-force:["Күш және қозғалыс","Күш — денелердің өзара әрекеттесуін сипаттайтын физикалық шама. Күш дененің жылдамдығын немесе қозғалыс бағытын өзгерте алады. Күштің SI жүйесіндегі өлшем бірлігі — Ньютон.","F = m · a"],
-electric:["Электр тогы","Электр тогы — электр зарядтарының реттелген қозғалысы. Ток күшінің өлшем бірлігі — ампер. Тізбек бөлігіндегі ток күші кернеуге тура, кедергіге кері пропорционал.","I = U / R"],
-sound:["Дыбыс құбылыстары","Дыбыс серпімді ортада таралатын механикалық толқын. Дыбыс көзі тербеліс жасайды, ал дыбыс вакуумда таралмайды. Дыбыстың негізгі сипаттамаларына жиілік, қаттылық және тембр жатады.",""]
+const lessons={
+motion:{title:"Механикалық қозғалыс",body:`<p>Механикалық қозғалыс — дененің басқа денелерге қатысты орнының уақыт бойынша өзгеруі. Мысалы, жолда келе жатқан автобус, ұшып бара жатқан доп және Жердің Күнді айнала қозғалуы — механикалық қозғалысқа жатады.</p><p>Қозғалысты сипаттау үшін жүрген жол, орын ауыстыру, уақыт және жылдамдық ұғымдары қолданылады. Жүрген жол — дененің қозғалыс траекториясының ұзындығы. Орташа жылдамдық жүрілген жолдың сол жолды жүруге кеткен уақытқа қатынасына тең.</p><div class="formula">v = s / t &nbsp; | &nbsp; s — жол, t — уақыт, v — жылдамдық</div><p>Мысалы, автомобиль 120 км жолды 2 сағатта жүрсе, оның орташа жылдамдығы 60 км/сағ болады. Күнделікті өмірде жылдамдықты салыстыру үшін өлшем бірліктерін бірдей түрге келтіру маңызды.</p>`},
+force:{title:"Күш және қозғалыс",body:`<p>Күш — денелердің өзара әрекеттесуін сипаттайтын физикалық шама. Күш әсерінен дененің жылдамдығы өзгеруі немесе пішіні деформациялануы мүмкін. Күштің өлшем бірлігі — ньютон (Н).</p><p>Ньютонның бірінші заңы бойынша, денеге түсірілген күштердің тең әсерлі күші нөлге тең болса, дене тыныштық күйін немесе бірқалыпты түзу сызықты қозғалысын сақтайды. Екінші заң дененің үдеуі күшке тура, массаға кері пропорционал екенін көрсетеді.</p><div class="formula">F = ma &nbsp; | &nbsp; F — күш, m — масса, a — үдеу</div><p>Мысалы, бос арбаны итеру ауыр арбаны итеруге қарағанда жеңіл. Себебі массасы аз дененің қозғалысын өзгерту үшін аз күш қажет. Үйкеліс күші қозғалысқа кедергі жасайды, бірақ жүру мен көліктің тежелуі үшін де маңызды.</p>`},
+electric:{title:"Электр тогы",body:`<p>Электр тогы — электр зарядтарының реттелген қозғалысы. Металл өткізгіштерде токты еркін электрондар тасымалдайды. Токтың пайда болуы үшін еркін заряд тасымалдаушылар және электр өрісі болуы қажет.</p><p>Ток күші өткізгіштің көлденең қимасы арқылы бірлік уақытта өтетін заряд мөлшерін сипаттайды. Кернеу токты тудыратын электр өрісінің жұмысын сипаттайды, ал кедергі өткізгіштің токқа қарсы әсерін көрсетеді.</p><div class="formula">I = U / R &nbsp; | &nbsp; I — ток күші, U — кернеу, R — кедергі</div><p>Бұл — Ом заңы. Мысалы, тұрмыстық электр құралдарын қолданғанда олардың кернеуі мен қуатына назар аудару керек. Электр қауіпсіздігі ережелерін сақтау адам өмірі мен құрылғыларды қорғауға көмектеседі.</p>`},
+sound:{title:"Дыбыс құбылыстары",body:`<p>Дыбыс — серпімді ортада таралатын механикалық толқын. Дыбыс көзі тербелгенде айналасындағы орта бөлшектерін тербеліске келтіреді. Дыбыс ауада, суда және қатты денелерде таралады, ал вакуумде таралмайды.</p><p>Дыбыстың негізгі сипаттамаларына қаттылығы, жоғарылығы және тембрі жатады. Дыбыс қаттылығы тербеліс амплитудасымен, ал дыбыс жоғарылығы жиілікпен байланысты. Жиілік неғұрлым жоғары болса, дыбыс соғұрлым жіңішке естіледі.</p><div class="formula">v = λν &nbsp; | &nbsp; v — толқын жылдамдығы, λ — толқын ұзындығы, ν — жиілік</div><p>Жаңғырық дыбыс толқындарының кедергіден шағылуынан пайда болады. Оны таулы жерде немесе үлкен бос ғимаратта естуге болады. Ультрадыбыс медицинада және техникалық диагностикада қолданылады.</p>`},
+waves:{title:"Механикалық тербелістер мен толқындар",body:`<p>Тербелмелі қозғалыс — белгілі бір уақыт аралығында қайталанып отыратын қозғалыс. Мысалы, әткеншектің қозғалысы, серіппеге ілінген жүктің тербелісі және сағат маятнигінің қозғалысы.</p><p>Тербелістің амплитудасы — тепе-теңдік күйінен ең үлкен ығысу. Период — бір толық тербеліске кеткен уақыт. Жиілік — бір секундтағы тербелістер саны. Период пен жиілік өзара кері шамалар.</p><div class="formula">T = 1 / ν &nbsp; және &nbsp; ν = 1 / T</div><p>Толқын — тербелістің кеңістікте таралуы. Толқын затты тасымалдамай, энергияны бір орыннан екінші орынға жеткізеді. Су бетіндегі толқын, дыбыс және сейсмикалық толқындар — мысалдар.</p>`},
+heat:{title:"Жылу құбылыстары",body:`<p>Жылу құбылыстары денелердің ішкі энергиясының өзгеруімен байланысты. Температура дененің жылулық күйін сипаттайды. Температурасы жоғары денеден температурасы төмен денеге энергия берілуі мүмкін.</p><p>Жылу берілуінің үш негізгі түрі бар: жылуөткізгіштік, конвекция және сәуле шығару. Металл қасықтың ыстық шайда қызуы — жылуөткізгіштікке, бөлмедегі ауаның айналымы — конвекцияға, Күннен Жерге энергияның жетуі — сәуле шығаруға мысал.</p><div class="formula">Q = cmΔt &nbsp; | &nbsp; Q — жылу мөлшері, c — меншікті жылусыйымдылық</div><p>Күнделікті өмірде термос жылу алмасуды азайтуға, ал ғимараттарды жылуоқшаулау энергияны үнемдеуге мүмкіндік береді.</p>`}
 };
-function showTopic(k){let m=materials[k],d=document.getElementById('topicDetail');d.classList.remove('hidden');d.innerHTML=`<h3>${m[0]}</h3><p style="line-height:1.7">${m[1]}</p>${m[2]?'<p><strong>Негізгі формула:</strong> '+m[2]+'</p>':''}`;d.scrollIntoView({behavior:'smooth',block:'nearest'})}
-function checkContext(){let v=Number(document.getElementById('contextAnswer').value),f=document.getElementById('contextFeedback');if(!document.getElementById('contextAnswer').value){f.textContent='Алдымен жауабыңды енгіз.';f.style.color='#a45b00'}else if(Math.abs(v-12)<0.01){f.textContent='Дұрыс! 6 минут = 0,1 сағат, сондықтан v = 1,2 / 0,1 = 12 км/сағ.';f.style.color='#16834a'}else{f.textContent='Қайта есептеп көр: 6 минутты сағатқа айналдыруды ұмытпа.';f.style.color='#b04b4b'}}
-const qs=[
-{q:"Жылдамдықты есептеу формуласы қайсы?",a:["v = s / t","F = ma","ρ = m / V","A = F · s"],c:0,w:"Жылдамдық жүрілген жолды уақытқа бөлу арқылы табылады."},
-{q:"Күштің SI жүйесіндегі өлшем бірлігі қандай?",a:["Джоуль","Ньютон","Ватт","Паскаль"],c:1,w:"Күш Ньютонмен (Н) өлшенеді."},
-{q:"Дененің қозғалыс күйін сақтауға тырысу қасиеті қалай аталады?",a:["Диффузия","Инерция","Булану","Конвекция"],c:1,w:"Инерция — дененің қозғалыс күйін сақтайтын қасиеті."},
-{q:"Электр тогының өлшем бірлігі қандай?",a:["Ампер","Вольт","Ом","Кулон"],c:0,w:"Электр тогының күші ампермен (А) өлшенеді."},
-{q:"Дыбыс қай ортада таралмайды?",a:["Суда","Ауада","Болатта","Вакуумда"],c:3,w:"Дыбыс таралуы үшін материалдық орта қажет."}
-];let idx=0,score=0,locked=false;
-const $=id=>document.getElementById(id);
-function draw(){locked=false;let x=qs[idx];$('counter').textContent=`${idx+1} / ${qs.length} сұрақ`;$('progress').style.width=(idx/qs.length*100)+'%';$('question').textContent=x.q;$('answers').innerHTML='';$('feedback').textContent='';$('next').classList.add('hidden');x.a.forEach((t,i)=>{let b=document.createElement('button');b.className='answer';b.textContent=t;b.onclick=()=>pick(i);$('answers').appendChild(b)})}
-function pick(i){if(locked)return;locked=true;let x=qs[idx];[...$('answers').children].forEach((b,j)=>{b.disabled=true;if(j===x.c)b.classList.add('correct');else if(j===i)b.classList.add('wrong')});if(i===x.c){score++;$('feedback').style.color='#16834a';$('feedback').textContent='Дұрыс! '+x.w}else{$('feedback').style.color='#b04b4b';$('feedback').textContent='Дұрыс жауап: '+x.a[x.c]+'. '+x.w}$('next').textContent=idx===qs.length-1?'Нәтижені көру':'Келесі сұрақ';$('next').classList.remove('hidden')}
-$('next').onclick=()=>{idx++;if(idx<qs.length)draw();else{$('question').classList.add('hidden');$('answers').classList.add('hidden');$('feedback').classList.add('hidden');$('next').classList.add('hidden');$('counter').textContent='Тест аяқталды';$('progress').style.width='100%';$('quizResult').classList.remove('hidden');$('quizResult').innerHTML=`<h3>Нәтижең: ${score} / ${qs.length}</h3><p>${score>=4?'Жарайсың! Физикадан білімің жақсы.':score>=2?'Жақсы бастама! Тағы қайталап көр.':'Тақырыптарды қайталап, қайта байқап көр!'}</p><button class="btn" onclick="restart()">Қайта тапсыру</button>`;localStorage.setItem('physicsScore',score+' / '+qs.length)}};
-function restart(){idx=0;score=0;$('question').classList.remove('hidden');$('answers').classList.remove('hidden');$('feedback').classList.remove('hidden');$('quizResult').classList.add('hidden');draw()}
-function clearScore(){localStorage.removeItem('physicsScore');$('savedScore').textContent='Әзірге тест тапсырылмаған.'}
-let old=localStorage.getItem('physicsScore');if(old)$('savedScore').textContent='Соңғы нәтиже: '+old;draw();
-</script></body></html>
+function showLesson(key){const l=lessons[key];const box=document.getElementById('lesson');box.innerHTML=`<h2>${l.title}</h2>${l.body}<button class="btn" onclick="document.getElementById('lesson').classList.remove('active')">Жабу</button>`;box.classList.add('active');box.scrollIntoView({behavior:'smooth',block:'start'});}
+function checkContext(){const v=document.getElementById('contextAnswer').value.trim().replace(',','.');const f=document.getElementById('contextFeedback');if(!v){f.textContent='Алдымен жауабыңды енгіз.';f.className='feedback wrong';return;}if(Math.abs(Number(v)-12)<0.01){f.textContent='Дұрыс! 1,8 км ÷ 0,15 сағ = 12 км/сағ.';f.className='feedback correct';}else{f.textContent='Әзірге дұрыс емес. 9 минут = 0,15 сағат екенін ескеріп, 1,8-ді 0,15-ке бөл.';f.className='feedback wrong';}}
+function checkQuiz(){const answers={q1:'b',q2:'b',q3:'a',q4:'c',q5:'a'};let score=0;for(const [q,a] of Object.entries(answers)){const selected=document.querySelector(`input[name="${q}"]:checked`);if(selected&&selected.value===a)score++;}const r=document.getElementById('quizResult');r.textContent=`Сенің нәтижең: ${score}/5. `+(score===5?'Тамаша! Барлық сұраққа дұрыс жауап бердің.':score>=3?'Жақсы нәтиже! Қате жауаптарды қайталап көр.':'Тақырыптарды қайта оқып, тағы бір рет орында.');r.className='feedback '+(score>=3?'correct':'wrong');localStorage.setItem('fizikaAl emi_result',score);}
+</script>
+</body>
+</html>'''
+# fix deliberately simple storage key typo is harmless but normalize
+html = html.replace("fizikaAl emi_result", "fizikaAlemi_result")
+(out/"index.html").write_text(html, encoding="utf-8")
+(out/"README.md").write_text("""# Физика әлемі\n9-сыныпқа арналған қазақ тіліндегі интерактивті физика оқу алаңы.\n\nGitHub Pages арқылы жариялау: Settings → Pages → Deploy from a branch → main → /(root).\n""", encoding="utf-8")
+zip_path = Path("/mnt/data/fizika_alemi_2.zip")
+with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as z:
+    for p in out.iterdir():
+        z.write(p, arcname=p.name)
+
+print("Дайын файлдар:")
+print("/mnt/data/fizika_alemi_2/index.html")
+print("/mnt/data/fizika_alemi_2.zip")
